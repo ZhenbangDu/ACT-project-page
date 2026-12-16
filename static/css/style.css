@@ -72,7 +72,7 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Conso
 .authors { margin: 26px 0 4px; font-size: 18px; }
 .authors .placeholder, .affil .placeholder { color: var(--ink-3); font-style: italic; }
 .authors .author { display: inline-block; margin: 0 10px; white-space: nowrap; }
-.authors .author a { color: var(--ink); }
+.authors .author a { color: var(--accent-ink); }
 .authors sup, .affil sup { font-size: 11px; color: var(--ink-3); margin-left: 1px; }
 .affil span + span { margin-left: 14px; }
 .affil { color: var(--ink-3); font-size: 15px; }
