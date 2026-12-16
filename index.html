@@ -25,8 +25,8 @@
     <ul>
       <li><a href="#abstract">Abstract</a></li>
       <li><a href="#ivbench">IVBench</a></li>
-      <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
+      <li><a href="#method">Method</a></li>
       <li><a href="#videos">Visual results</a></li>
       <li><a href="#bibtex">BibTeX</a></li>
     </ul>
@@ -126,8 +126,22 @@
   </div>
 </section>
 
+<!-- ============================== RESULTS ============================== -->
+<section id="results" class="alt">
+  <div class="wrap">
+    <div class="kicker">Results</div>
+    <h2>Main results on IVBench</h2>
+    <p class="lead">ACT is best on text accuracy, placement, timing, subject precision and separation, and improves all seven metrics over its own backbone, Wan2.1-VACE-1.3B.</p>
+    <div class="tbl-wrap" id="tbl-main"></div>
+    <p class="tblnote">Higher is better. Best per column in bold, second underlined.</p>
+
+    <h3>Self-evolution</h3>
+    <p>Over 40 evolution rounds, eight harness updates are accepted, and the share of videos that pass verification on the first try rises from 14.8% to 74.2%. Evolving the harness and the generator together adds 0.069 placement, 0.072 subject IoU and 0.103 separation over ACT before evolution.</p>
+  </div>
+</section>
+
 <!-- ============================== METHOD ============================== -->
-<section id="method" class="alt">
+<section id="method">
   <div class="wrap">
     <div class="kicker">Method</div>
     <h2>ACT: Agentic Co-design of Text and Scene</h2>
@@ -157,20 +171,6 @@
         <p>A Reflector turns the accumulated feedback into two kinds of updates: changes to the planning and rendering harness, and direction-verified preference pairs that fine-tune the video generator with DPOP. The updated system handles the next batch of requests.</p>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ============================== RESULTS ============================== -->
-<section id="results">
-  <div class="wrap">
-    <div class="kicker">Results</div>
-    <h2>Main results on IVBench</h2>
-    <p class="lead">ACT is best on text accuracy, placement, timing, subject precision and separation, and improves all seven metrics over its own backbone, Wan2.1-VACE-1.3B.</p>
-    <div class="tbl-wrap" id="tbl-main"></div>
-    <p class="tblnote">Higher is better. Best per column in bold, second underlined.</p>
-
-    <h3>Self-evolution</h3>
-    <p>Over 40 evolution rounds, eight harness updates are accepted, and the share of videos that pass verification on the first try rises from 14.8% to 74.2%. Evolving the harness and the generator together adds 0.069 placement, 0.072 subject IoU and 0.103 separation over ACT before evolution.</p>
   </div>
 </section>
 
