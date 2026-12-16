@@ -14,7 +14,7 @@ python -m http.server 8000
 
 ## Before going public
 
-- Fill in the author block and BibTeX (marked `TODO` in `index.html`).
+- Add the arXiv id to the BibTeX (marked `TODO` in `index.html`).
 - Point the Paper / arXiv / Code / IVBench buttons at real links.
 - Remove `<meta name="robots" content="noindex, nofollow">`.
 - Enable GitHub Pages (Settings → Pages → Deploy from branch `main`, root). Note that a Pages site is public even when the repository is private.

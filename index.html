@@ -24,9 +24,10 @@
     <a class="brand" href="#top"><span>ACT</span></a>
     <ul>
       <li><a href="#abstract">Abstract</a></li>
-      <li><a href="#videos">Videos</a></li>
+      <li><a href="#ivbench">IVBench</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
+      <li><a href="#videos">Visual results</a></li>
       <li><a href="#bibtex">BibTeX</a></li>
     </ul>
   </div>
@@ -38,11 +39,15 @@
     <h1>Make Room for the Text</h1>
     <p class="subtitle">Self-Evolving Agentic Text–Scene Co-Design for Informative Video Generation</p>
 
-    <!-- TODO: fill in authors (in paper order) and affiliations.
-         Pattern: <span class="author"><a href="HOMEPAGE">Name</a><sup>1</sup></span>
-         Affiliations: <span><sup>1</sup>Institution</span> -->
-    <div class="authors"><span class="placeholder">Author list coming soon</span></div>
-    <div class="affil"><span class="placeholder">Affiliations</span></div>
+    <!-- To link a name to a homepage: <span class="author"><a href="URL">Name</a><sup>1</sup></span> -->
+    <div class="authors">
+      <span class="author">Zhenbang Du<sup>1</sup></span>
+      <span class="author">Yang Jiao<sup>2</sup></span>
+      <span class="author">Manan Biyani<sup>2</sup></span>
+      <span class="author">Wenke Lee<sup>1</sup></span>
+      <span class="author">Yan Gao<sup>2</sup></span>
+    </div>
+    <div class="affil"><span><sup>1</sup>Georgia Institute of Technology</span><span><sup>2</sup>Amazon</span></div>
 
     <div class="links">
       <span class="btn soon" title="Coming soon">
@@ -91,25 +96,32 @@
   </div>
 </section>
 
-<!-- ============================== VIDEOS ============================== -->
-<section id="videos">
+<!-- ============================== IVBENCH ============================== -->
+<section id="ivbench">
   <div class="wrap">
-    <div class="kicker">Video examples</div>
-    <h2>ACT against 17 baselines</h2>
-    <p class="lead">Each clip plays all 18 methods on the same request. The bar at the top marks the requested strings on the five-second timeline; ACT is the last tile, outlined in blue. The panel below lists the request and highlights the string that should be on screen now.</p>
+    <div class="kicker">Benchmark</div>
+    <h2>IVBench</h2>
+    <p class="lead">500 requests written from scratch across five domains: Science, Public Service, Tutorial, Advertisement and Documentary. Each asks for a scene plus two to four exact strings, each with a display interval on a five-second timeline and a qualitative region such as “upper half”. The numerical target regions are kept for scoring only.</p>
 
-    <div class="tabs" id="cmp-tabs" role="tablist" aria-label="Comparison cases"></div>
-    <div class="player" id="cmp-player">
-      <div class="vbox">
-        <video muted loop playsinline preload="metadata" aria-label="Comparison video of 18 methods"></video>
-        <div class="vctl">
-          <button type="button" data-act="play">Play</button>
-          <button type="button" data-act="slow" aria-pressed="false">0.5×</button>
-          <div class="seek" aria-hidden="true"><div class="bar"><i></i></div></div>
-          <span class="time">0.00 / 5.00 s</span>
-        </div>
+    <figure>
+      <div class="frame"><img class="zoom" src="static/images/ivbench_composition.webp" width="1800" height="529" loading="lazy"
+        alt="(a) Domain composition bars for the five domains and their sub-categories. (b) An example request: scene, layout, three quoted strings on a five-second timeline, a reference image, and an evaluation-only target region split into text and subject."></div>
+      <figcaption><b>IVBench.</b> (a) 100 requests per domain. (b) An example request with its scene, layout, timed strings and reference image; the target region is used only for scoring.</figcaption>
+    </figure>
+
+    <div class="grid g3">
+      <div class="card text">
+        <h4>On-screen text</h4>
+        <p><b>Accuracy</b>, <b>placement</b> and <b>timing</b>: is each string spelled right, inside its region, and on screen only during its interval?</p>
       </div>
-      <aside class="request" id="cmp-request" aria-live="polite"></aside>
+      <div class="card scene">
+        <h4>Scene</h4>
+        <p><b>Subject IoU</b>, <b>subject precision</b> and <b>scene alignment</b>: is the subject where it was asked to be, and does the scene match the description?</p>
+      </div>
+      <div class="card coord">
+        <h4>Text–scene coordination</h4>
+        <p><b>Separation</b>: do the text and the main subject stay clear of each other while the text is on screen?</p>
+      </div>
     </div>
   </div>
 </section>
@@ -153,45 +165,64 @@
   <div class="wrap">
     <div class="kicker">Results</div>
     <h2>Main results on IVBench</h2>
-    <p class="lead">IVBench has 500 requests across five domains (Science, Public Service, Tutorial, Advertisement, Documentary). Each asks for a scene plus two to four exact strings, each with a display interval and a target region. Seven metrics score the on-screen text, the scene, and how well the two stay apart.</p>
-
-    <figure>
-      <div class="frame"><img class="zoom" src="static/images/ivbench_composition.webp" width="1800" height="529" loading="lazy"
-        alt="(a) Domain composition bars for the five domains and their sub-categories. (b) An example request: scene, layout, three quoted strings on a five-second timeline, a reference image, and an evaluation-only target region split into text and subject."></div>
-      <figcaption><b>IVBench.</b> (a) 100 requests per domain. (b) An example request with its scene, layout, timed strings and reference image; the target region is used only for scoring.</figcaption>
-    </figure>
-
-    <p>ACT is best on text accuracy, placement, timing, subject precision and separation, and improves all seven metrics over its own backbone, Wan2.1-VACE-1.3B.</p>
+    <p class="lead">ACT is best on text accuracy, placement, timing, subject precision and separation, and improves all seven metrics over its own backbone, Wan2.1-VACE-1.3B.</p>
     <div class="tbl-wrap" id="tbl-main"></div>
     <p class="tblnote">Higher is better. Best per column in bold, second underlined.</p>
 
+    <h3>Self-evolution</h3>
+    <p>Over 40 evolution rounds, eight harness updates are accepted, and the share of videos that pass verification on the first try rises from 14.8% to 74.2%. Evolving the harness and the generator together adds 0.069 placement, 0.072 subject IoU and 0.103 separation over ACT before evolution.</p>
+  </div>
+</section>
+
+<!-- ============================== VISUAL RESULTS ============================== -->
+<section id="videos" class="alt">
+  <div class="wrap">
+    <div class="kicker">Visual results</div>
+    <h2>Side-by-side with 17 baselines</h2>
+    <p class="lead">Each clip plays all 18 methods on the same request. The bar at the top marks the requested strings on the five-second timeline; ACT is the last tile, outlined in blue. The panel below lists the request and highlights the string that should be on screen now.</p>
+
+    <div class="tabs" id="cmp-tabs" role="tablist" aria-label="Comparison cases"></div>
+    <div class="player" id="cmp-player">
+      <div class="vbox">
+        <video muted loop playsinline preload="metadata" aria-label="Comparison video of 18 methods"></video>
+        <div class="vctl">
+          <button type="button" data-act="play">Play</button>
+          <button type="button" data-act="slow" aria-pressed="false">0.5×</button>
+          <div class="seek" aria-hidden="true"><div class="bar"><i></i></div></div>
+          <span class="time">0.00 / 5.00 s</span>
+        </div>
+      </div>
+      <aside class="request" id="cmp-request" aria-live="polite"></aside>
+    </div>
+
+    <h3>Qualitative comparison</h3>
     <figure>
       <div class="frame"><img class="zoom" src="static/images/qualitative_two_cases.webp" width="2400" height="508" loading="lazy"
         alt="Frames from Kling, MiniMax H3 and ACT on a cloud example and a butterfly example."></div>
-      <figcaption><b>Qualitative comparison.</b> Cloud: Kling distorts the text and H3 adds text nobody asked for, while ACT shows exactly the requested strings. Butterfly: Kling distorts the text and H3 puts it on top of the butterfly, while ACT keeps text and subject apart.</figcaption>
+      <figcaption>Cloud: Kling distorts the text and H3 adds text nobody asked for, while ACT shows exactly the requested strings. Butterfly: Kling distorts the text and H3 puts it on top of the butterfly, while ACT keeps text and subject apart.</figcaption>
     </figure>
 
-    <h3>Self-evolution</h3>
-    <p>Over 40 evolution rounds, eight harness updates are accepted, and the share of videos that pass verification on the first try rises from 14.8% to 74.2%. Evolving the harness and the generator together adds 0.069 placement, 0.072 subject IoU and 0.103 separation over ACT before evolution.</p>
+    <h3>Before and after self-evolution</h3>
     <figure>
       <div class="frame"><img class="zoom" src="static/images/evolution_sunflower_carrots.webp" width="2400" height="572" loading="lazy"
         alt="Base ACT and evolved ACT frames for a sunflower example and a carrot example."></div>
-      <figcaption><b>Before and after evolution.</b> Base ACT truncates “Sunflowe”; evolved ACT renders “Sunflower” in full. In the carrot example the captions become complete and stay in a consistent place across frames.</figcaption>
+      <figcaption>Base ACT truncates “Sunflowe”; evolved ACT renders “Sunflower” in full. In the carrot example the captions become complete and stay in a consistent place across frames.</figcaption>
     </figure>
   </div>
 </section>
 
 <!-- ============================== BIBTEX ============================== -->
-<section id="bibtex" class="alt">
+<section id="bibtex">
   <div class="wrap narrow">
     <h2>BibTeX</h2>
-    <!-- TODO: fill in authors and the arXiv id once the preprint is posted. -->
+    <!-- TODO: fill in the arXiv id once the preprint is posted. -->
     <div class="bib">
       <button id="copy-bib" type="button">Copy</button>
-<pre id="bibtex">@article{act2026makeroom,
+<pre id="bibtex">@article{du2026makeroom,
   title   = {Make Room for the Text: Self-Evolving Agentic Text--Scene
              Co-Design for Informative Video Generation},
-  author  = {TODO},
+  author  = {Du, Zhenbang and Jiao, Yang and Biyani, Manan and
+             Lee, Wenke and Gao, Yan},
   journal = {arXiv preprint arXiv:XXXX.XXXXX},
   year    = {2026}
 }</pre>
