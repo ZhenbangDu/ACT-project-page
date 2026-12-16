@@ -33,7 +33,7 @@
       events: [["Bounce Into Lunge", 0.3, 2.0], ["Drop into a deep lunge", 2.1, 3.5], ["Hold low, then rise up", 3.6, 5]]
     },
     {
-      id: "science_01", title: "A water droplet as a lens", domain: "Science", input: "Text-to-video",
+      id: "science_01", title: "A water droplet as a magnifying lens", domain: "Science", input: "Text-to-video",
       layout: "Text: right half · Subject: left half",
       scene: "A water droplet acting as a microscopic convex lens that magnifies leaf veins; the camera pushes in, overshoots, then settles.",
       events: [["Lens / Refraction", 0.5, 2.5], ["Magnification", 2.7, 5]]
