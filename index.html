@@ -13,20 +13,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="static/css/style.css">
-  <script defer src="static/js/main.js"></script>
+  <link rel="stylesheet" href="static/css/style.css?v=2">
+  <script defer src="static/js/main.js?v=2"></script>
 </head>
 <body>
 
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
     <a class="brand" href="#top"><span>ACT</span></a>
-    <ul>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="sections">Sections</button>
+    <ul id="sections">
+      <li><a href="#videos">Videos</a></li>
       <li><a href="#abstract">Abstract</a></li>
       <li><a href="#ivbench">IVBench</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#method">Method</a></li>
-      <li><a href="#videos">Visual results</a></li>
+      <li><a href="#examples">Examples</a></li>
       <li><a href="#bibtex">BibTeX</a></li>
     </ul>
   </div>
@@ -58,7 +60,7 @@
         arXiv <span class="tag">soon</span></span>
       <a class="btn" href="https://github.com/ZhenbangDu/ACT" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
-        Code</a>
+        Evaluation Code</a>
       <a class="btn" href="https://huggingface.co/datasets/ZhenbangDu/IVBench" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7 2 3 3.6 3 5.5v13C3 20.4 7 22 12 22s9-1.6 9-3.5v-13C21 3.6 17 2 12 2zm0 2c4.4 0 7 1.3 7 1.5S16.4 7 12 7 5 5.7 5 5.5 7.6 4 12 4zm7 14.5c0 .2-2.6 1.5-7 1.5s-7-1.3-7-1.5v-2.7c1.6.8 4.2 1.2 7 1.2s5.4-.4 7-1.2zm0-5c0 .2-2.6 1.5-7 1.5s-7-1.3-7-1.5v-2.7c1.6.8 4.2 1.2 7 1.2s5.4-.4 7-1.2zm0-5c0 .2-2.6 1.5-7 1.5s-7-1.3-7-1.5V7.8C6.6 8.6 9.2 9 12 9s5.4-.4 7-1.2z"/></svg>
         IVBench</a>
@@ -71,7 +73,7 @@
   <div class="wrap teaser">
     <figure>
       <div class="frame"><img class="zoom" src="static/images/teaser.webp" width="2400" height="873"
-        alt="Left: end-to-end generation distorts text and post-hoc overlay covers the subject. Middle: ACT plans a shared layout contract, generates the scene, then adapts and renders the text, with a verifier, refiner and reflector driving dual evolution. Right: radar chart of IVBench scores where ACT encloses the baselines."></div>
+        alt="Left: end-to-end generation distorts text and post-hoc overlay covers the subject. Middle: ACT plans a shared layout contract, generates the scene, then adapts and renders the text, with a verifier, refiner and reflector driving dual evolution. Right: ACT leads on five of the seven IVBench metrics."></div>
       <figcaption><b>ACT: text–scene co-design with dual evolution.</b> End-to-end generators distort on-screen text, and post-hoc overlays can cover the subject. ACT plans text and scene together, renders them separately, and uses verifier feedback both to repair each video and to evolve the system itself.</figcaption>
     </figure>
 
@@ -84,6 +86,43 @@
     <p class="principle"><span class="t">Plan text and scene together,</span> <span class="s">but render them separately.</span></p>
   </div>
 </header>
+
+<!-- ============================== VIDEOS ============================== -->
+<section id="videos">
+  <div class="wrap">
+    <div class="kicker">Visual results</div>
+    <h2>ACT and 17 baselines</h2>
+    <p class="lead">Choose one baseline or all 17. Follow the requested captions below the video.</p>
+    <div class="player" id="cmp-player">
+      <div class="compare-options">
+        <label>Example<select id="cmp-case"></select></label>
+        <label>Compare ACT with<select id="cmp-method">
+          <option value="all">All 17 baselines</option>
+        </select></label>
+      </div>
+      <div class="vbox">
+        <div class="stage">
+          <video muted loop playsinline preload="metadata" aria-label="Comparison video of 18 methods"></video>
+          <div class="pair">
+            <div><canvas width="408" height="235" aria-hidden="true"></canvas><span id="baseline-name"></span></div>
+            <div><canvas width="408" height="235" aria-hidden="true"></canvas><span>ACT (Ours)</span></div>
+          </div>
+        </div>
+        <div class="vctl">
+          <button type="button" data-act="play">Play</button>
+          <button type="button" data-act="slow" aria-label="Half speed" aria-pressed="false">0.5×</button>
+          <input class="seek" aria-label="Playback position in seconds" type="range" min="0" max="5" step="0.01" value="0">
+          <span class="time">0.00 / 5.00 s</span>
+          <button type="button" data-act="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+          </button>
+        </div>
+        <p class="video-error" role="status" hidden>Playback failed. <a>Open the original MP4</a></p>
+      </div>
+      <aside class="request" id="cmp-request" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
 
 <!-- ============================== ABSTRACT ============================== -->
 <section id="abstract" class="alt">
@@ -100,7 +139,7 @@
   <div class="wrap">
     <div class="kicker">Benchmark</div>
     <h2>IVBench</h2>
-    <p class="lead">500 requests written from scratch across five domains: Science, Public Service, Tutorial, Advertisement and Documentary. Each asks for a scene plus two to four exact strings, each with a display interval on a five-second timeline and a qualitative region such as “upper half”. The numerical target regions are kept for scoring only.</p>
+    <p class="lead">IVBench contains 500 requests written from scratch across five domains (Science, Public Service, Tutorial, Advertisement and Documentary). Each request describes a scene and specifies two to four exact strings with display intervals on a five-second timeline. Of these requests, 474 specify a layout in words, such as “upper half”. The other 26 leave the layout open. Numerical target regions are used only for scoring.</p>
     <p>The data is on <a href="https://huggingface.co/datasets/ZhenbangDu/IVBench" target="_blank" rel="noopener">Hugging Face</a>, and the evaluation code is in <a href="https://github.com/ZhenbangDu/ACT/tree/main/ivbench_eval" target="_blank" rel="noopener"><code>ivbench_eval/</code></a> on GitHub.</p>
 
     <figure>
@@ -132,7 +171,8 @@
     <div class="kicker">Results</div>
     <h2>Main results on IVBench</h2>
     <p class="lead">ACT is best on text accuracy, placement, timing, subject precision and separation, and improves all seven metrics over its own backbone, Wan2.1-VACE-1.3B.</p>
-    <div class="tbl-wrap" id="tbl-main"></div>
+    <p class="scroll-hint" hidden>Scroll horizontally to see all seven metrics →</p>
+    <div class="tbl-wrap" id="tbl-main" tabindex="0" role="region" aria-label="IVBench results"></div>
     <p class="tblnote">Higher is better. Best per column in bold, second underlined.</p>
   </div>
 </section>
@@ -157,7 +197,7 @@
       </div>
       <div class="card">
         <h4><span class="step">2</span>Scene-aware compositing</h4>
-        <p>Generators do not always follow the contract, so the Planner checks the generated frames for the subject and for clear, stable areas, then lays out the text there. A deterministic renderer draws the exact strings at their requested times without touching the scene pixels.</p>
+        <p>Generators do not always follow the contract, so the Planner checks the generated frames for the subject and for clear, stable areas, then lays out the text there. A deterministic renderer overlays the exact strings at their requested times without regenerating the scene.</p>
       </div>
       <div class="card">
         <h4><span class="step">3</span>Verify and repair</h4>
@@ -171,28 +211,11 @@
   </div>
 </section>
 
-<!-- ============================== VISUAL RESULTS ============================== -->
-<section id="videos" class="alt">
+<!-- ============================== EXAMPLES ============================== -->
+<section id="examples" class="alt">
   <div class="wrap">
-    <div class="kicker">Visual results</div>
-    <h2>Side-by-side with 17 baselines</h2>
-    <p class="lead">Each clip plays all 18 methods on the same request. The bar at the top marks the requested strings on the five-second timeline; ACT is the last tile, outlined in blue. The panel below lists the request and highlights the string that should be on screen now.</p>
-
-    <div class="tabs" id="cmp-tabs" role="tablist" aria-label="Comparison cases"></div>
-    <div class="player" id="cmp-player">
-      <div class="vbox">
-        <video muted loop playsinline preload="metadata" aria-label="Comparison video of 18 methods"></video>
-        <div class="vctl">
-          <button type="button" data-act="play">Play</button>
-          <button type="button" data-act="slow" aria-pressed="false">0.5×</button>
-          <div class="seek" aria-hidden="true"><div class="bar"><i></i></div></div>
-          <span class="time">0.00 / 5.00 s</span>
-        </div>
-      </div>
-      <aside class="request" id="cmp-request" aria-live="polite"></aside>
-    </div>
-
-    <h3>Qualitative comparison</h3>
+    <div class="kicker">Examples</div>
+    <h2>Qualitative comparison</h2>
     <figure>
       <div class="frame"><img class="zoom" src="static/images/qualitative_two_cases.webp" width="2400" height="508" loading="lazy"
         alt="Frames from Kling, MiniMax H3 and ACT on a cloud example and a butterfly example."></div>
@@ -203,7 +226,7 @@
     <figure>
       <div class="frame"><img class="zoom" src="static/images/evolution_sunflower_carrots.webp" width="2400" height="572" loading="lazy"
         alt="Base ACT and evolved ACT frames for a sunflower example and a carrot example."></div>
-      <figcaption>Base ACT truncates “Sunflowe”; evolved ACT renders “Sunflower” in full. In the carrot example the captions become complete and stay in a consistent place across frames.</figcaption>
+      <figcaption>Base ACT truncates “Sunflower” to “Sunflowe”. Evolved ACT renders the full word. In the carrot example the captions become complete and stay in a consistent place across frames.</figcaption>
     </figure>
   </div>
 </section>
@@ -212,16 +235,16 @@
 <section id="bibtex">
   <div class="wrap narrow">
     <h2>BibTeX</h2>
-    <!-- TODO: fill in the arXiv id once the preprint is posted. -->
+    <!-- TODO: replace the project citation when the preprint is posted. -->
     <div class="bib">
-      <button id="copy-bib" type="button">Copy</button>
-<pre id="bibtex">@article{du2026makeroom,
-  title   = {Make Room for the Text: Self-Evolving Agentic Text--Scene
-             Co-Design for Informative Video Generation},
-  author  = {Du, Zhenbang and Jiao, Yang and Biyani, Manan and
-             Lee, Wenke and Gao, Yan},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
-  year    = {2026}
+      <button id="copy-bib" type="button" aria-live="polite">Copy</button>
+<pre id="bibtex-entry" tabindex="0">@misc{du2026makeroom,
+  title  = {Make Room for the Text: Self-Evolving Agentic Text--Scene
+            Co-Design for Informative Video Generation},
+  author = {Du, Zhenbang and Jiao, Yang and Biyani, Manan and
+            Lee, Wenke and Gao, Yan},
+  year   = {2026},
+  url    = {https://zhenbangdu.github.io/ACT-project-page/}
 }</pre>
     </div>
   </div>

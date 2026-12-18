@@ -70,29 +70,79 @@
 
   function initVideos() {
     var root = document.getElementById("cmp-player");
-    if (!root) return;
-    var tabs = document.getElementById("cmp-tabs");
+    if (!root || !document.getElementById("cmp-case")) return;
+    var example = document.getElementById("cmp-case");
+    var method = document.getElementById("cmp-method");
+    var box = root.querySelector(".vbox");
+    var pair = root.querySelector(".pair");
+    var canvases = pair.querySelectorAll("canvas");
     var video = root.querySelector("video");
+    var poster = new Image();
+    var error = root.querySelector(".video-error");
     var info = document.getElementById("cmp-request");
     var playBtn = root.querySelector("[data-act=play]");
     var slowBtn = root.querySelector("[data-act=slow]");
     var timeEl = root.querySelector(".time");
-    var barEl = root.querySelector(".bar i");
-    var current = null;
+    var seek = root.querySelector(".seek");
+    var current, events, frame;
 
-    CASES.forEach(function (c, i) {
-      var b = el("button", { class: "tab", role: "tab", "aria-selected": i === 0 ? "true" : "false", "data-i": i },
-        esc(c.title) + '<span class="dom">' + esc(c.domain) + "</span>");
-      b.addEventListener("click", function () { select(i, true); });
-      tabs.appendChild(b);
+    // Video tile order differs from the table: TTOM precedes EvoSearch here.
+    var baselines = [
+      "Gemini Omni", "Kling 3.0", "Seedance 2.0", "Wan-3.0", "SANA-Video", "Wan2.1-VACE-1.3B",
+      "LongCat-Video", "CogVideoX1.5-5B", "LTX-Video-2.3", "HunyuanVideo-1.5", "Wan2.2-14B", "MiniMax H3",
+      "LVD", "GenMAC", "TTOM", "EvoSearch", "ViTeX-Edit-14B"
+    ];
+    baselines.forEach(function (name, i) { method.add(new Option(name, i)); });
+    method.value = String(baselines.indexOf("Kling 3.0"));
+    CASES.forEach(function (c, i) { example.add(new Option(c.title, i)); });
+    example.addEventListener("change", function () { select(Number(example.value), true); });
+    method.addEventListener("change", updateView);
+
+    // Sample both tiles from the same decoded 2560 × 1180 frame. No second stream.
+    function drawPair() {
+      if (pair.hidden) return;
+      var source = video.readyState >= 2 && !video.seeking ? video : poster;
+      if (source === poster && !poster.naturalWidth) return;
+      [Number(method.value), 17].forEach(function (tile, i) {
+        var x = 28 + (tile % 6) * 419;
+        var y = 222 + Math.floor(tile / 6) * 304;
+        canvases[i].getContext("2d").drawImage(source, x, y, 408, 235, 0, 0, 408, 235);
+      });
+    }
+
+    function updateView() {
+      pair.hidden = method.value === "all";
+      box.classList.toggle("comparing", !pair.hidden);
+      video.setAttribute("aria-hidden", String(!pair.hidden));
+      document.getElementById("baseline-name").textContent = method.selectedOptions[0].textContent;
+      drawPair();
+    }
+
+    function play() {
+      error.hidden = true;
+      video.play().catch(function (err) {
+        if (err.name !== "AbortError") error.hidden = false;
+      });
+    }
+
+    poster.addEventListener("load", drawPair);
+    video.addEventListener("error", function () { error.hidden = false; });
+    video.addEventListener("loadedmetadata", function () {
+      seek.max = video.duration;
+      seek.disabled = false;
+      sync();
     });
 
     function select(i, autoplay) {
       current = CASES[i];
-      Array.prototype.forEach.call(tabs.children, function (b, j) { b.setAttribute("aria-selected", j === i ? "true" : "false"); });
-      video.poster = "static/images/poster_cmp_" + current.id + ".webp";
+      method.options[2].textContent = current.id === "biography_01" ? "Kling 3.0 Omni" : "Kling 3.0";
+      error.hidden = true;
+      seek.disabled = true;
+      canvases.forEach(function (canvas) { canvas.getContext("2d").clearRect(0, 0, 408, 235); });
+      video.poster = poster.src = "static/images/poster_cmp_" + current.id + ".webp?v=first";
       video.src = "static/videos/cmp_" + current.id + ".mp4";
-      video.playbackRate = slowBtn.getAttribute("aria-pressed") === "true" ? 0.5 : 1;
+      error.querySelector("a").href = video.src;
+      video.load();
       info.innerHTML =
         '<div class="meta"><h4>' + esc(current.title) + "</h4>" +
         '<div class="chips"><span class="chip acc">' + esc(current.domain) + '</span><span class="chip">' + esc(current.input) +
@@ -101,44 +151,85 @@
         '<ul class="events">' + current.events.map(function (e) {
           return '<li><span class="when">' + e[1].toFixed(1) + " – " + e[2].toFixed(1) + ' s</span><span class="txt">“' + esc(e[0]) + '”</span></li>';
         }).join("") + "</ul>";
-      if (autoplay) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+      events = info.querySelectorAll(".events li");
+      updateView();
+      if (autoplay) play();
       sync();
     }
 
     function sync() {
       var t = video.currentTime || 0, d = video.duration || 5;
       timeEl.textContent = t.toFixed(2) + " / " + d.toFixed(2) + " s";
-      barEl.style.width = Math.min(100, (t / d) * 100) + "%";
-      if (!current) return;
-      var lis = info.querySelectorAll(".events li");
+      seek.value = t;
       current.events.forEach(function (e, j) {
-        lis[j].classList.toggle("on", t >= e[1] && t < e[2] + 1e-3);
+        events[j].classList.toggle("on", t >= e[1] && (t < e[2] || (t === d && e[2] === d)));
       });
-      playBtn.textContent = video.paused ? "Play" : "Pause";
+      var label = video.paused ? "Play" : "Pause";
+      if (playBtn.textContent !== label) playBtn.textContent = label;
     }
 
-    video.addEventListener("timeupdate", sync);
-    video.addEventListener("play", sync);
-    video.addEventListener("pause", sync);
-    video.addEventListener("loadedmetadata", sync);
-    (function raf() { if (!video.paused) sync(); requestAnimationFrame(raf); })();
+    function refresh() {
+      if (!video.seeking) drawPair();
+      sync();
+    }
 
-    playBtn.addEventListener("click", function () {
-      if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else video.pause();
+    function animate() {
+      refresh();
+      if (!video.paused) frame = requestAnimationFrame(animate);
+    }
+
+    video.addEventListener("play", function () {
+      cancelAnimationFrame(frame);
+      animate();
     });
+    video.addEventListener("pause", refresh);
+    video.addEventListener("loadeddata", refresh);
+    video.addEventListener("seeked", refresh);
+
+    function togglePlay() {
+      if (video.paused) play(); else video.pause();
+    }
+    playBtn.addEventListener("click", togglePlay);
+    box.querySelector(".stage").addEventListener("click", togglePlay);
     slowBtn.addEventListener("click", function () {
       var on = slowBtn.getAttribute("aria-pressed") !== "true";
       slowBtn.setAttribute("aria-pressed", on ? "true" : "false");
-      video.playbackRate = on ? 0.5 : 1;
+      video.defaultPlaybackRate = video.playbackRate = on ? 0.5 : 1;
     });
-    var seek = root.querySelector(".seek");
-    seek.addEventListener("click", function (ev) {
-      var r = seek.getBoundingClientRect();
-      video.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * (video.duration || 5);
+    seek.addEventListener("input", function () {
+      video.currentTime = seek.valueAsNumber;
       sync();
     });
 
+    initFullscreen(box);
     select(0, false);
+  }
+
+  function initFullscreen(box) {
+    var button = box.querySelector("[data-act=fullscreen]");
+    function update() {
+      var active = document.fullscreenElement === box || box.classList.contains("expanded");
+      button.title = active ? "Exit fullscreen" : "Enter fullscreen";
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    // Some mobile browsers only support native fullscreen on a bare video.
+    function expand(state) {
+      box.classList.toggle("expanded", state);
+      document.documentElement.classList.toggle("player-open", state);
+      update();
+    }
+    button.addEventListener("click", function () {
+      if (document.fullscreenElement === box) document.exitFullscreen();
+      else if (box.classList.contains("expanded")) expand(false);
+      else if (document.fullscreenEnabled && box.requestFullscreen) {
+        box.requestFullscreen().catch(function () { expand(true); });
+      } else expand(true);
+    });
+    document.addEventListener("fullscreenchange", update);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && box.classList.contains("expanded")) expand(false);
+    });
   }
 
   /* ------------------------------------------------------------------ *
@@ -188,7 +279,7 @@
       second[c] = vals.filter(function (v) { return v < vals[0]; })[0];
     }
     var body = data.map(function (r) {
-      if (r.section) return '<tr class="section"><td colspan="8">' + esc(r.section) + "</td></tr>";
+      if (r.section) return '<tr class="section"><td colspan="8"><span>' + esc(r.section) + "</span></td></tr>";
       var row = r.row || r, cls = r.cls || "";
       return '<tr class="' + cls + '"><td>' + esc(row[0]) + "</td>" + row.slice(1).map(function (v, j) {
         var c = j + 1, k = "";
@@ -197,24 +288,62 @@
       }).join("") + "</tr>";
     }).join("");
     host.innerHTML = '<table class="res">' + headHTML(first) + "<tbody>" + body + "</tbody></table>";
+    var hint = host.previousElementSibling;
+    function updateHint() { hint.hidden = host.scrollWidth <= host.clientWidth; }
+    if (window.ResizeObserver) {
+      var observer = new ResizeObserver(updateHint);
+      observer.observe(host);
+      observer.observe(host.firstElementChild);
+    } else window.addEventListener("resize", updateHint);
+    updateHint();
   }
 
   /* ------------------------------------------------------------------ */
   function initLightbox() {
-    var box = el("div", { class: "lightbox", role: "dialog", "aria-modal": "true", "aria-label": "Enlarged figure" },
-      '<button class="x" aria-label="Close">×</button><img alt="">');
+    var box = el("dialog", { class: "lightbox", "aria-label": "Enlarged figure" },
+      '<div class="tools"><button type="button">Zoom in</button>' +
+      '<a target="_blank" rel="noopener">Open original</a><button type="button" class="x" aria-label="Close">×</button></div>' +
+      '<div class="pan" tabindex="0"><img alt=""></div>');
     document.body.appendChild(box);
     var img = box.querySelector("img");
-    function close() { box.classList.remove("open"); img.removeAttribute("src"); }
-    document.addEventListener("click", function (e) {
-      var t = e.target;
-      if (t.matches && t.matches("img.zoom")) { img.src = t.currentSrc || t.src; img.alt = t.alt; box.classList.add("open"); }
+    var pan = box.querySelector(".pan");
+    var zoom = box.querySelector("button");
+    function setZoom(large) {
+      pan.classList.toggle("large", large);
+      zoom.textContent = large ? "Fit image" : "Zoom in";
+      pan.scrollLeft = pan.scrollTop = 0;
+    }
+    document.querySelectorAll("img.zoom").forEach(function (figure) {
+      var button = el("button", { type: "button", class: "enlarge", "aria-haspopup": "dialog" });
+      figure.parentNode.insertBefore(button, figure);
+      button.appendChild(figure);
+      button.addEventListener("click", function () {
+        img.src = box.querySelector("a").href = figure.currentSrc || figure.src;
+        img.alt = figure.alt;
+        box.showModal();
+        setZoom(window.innerWidth <= 680);
+      });
     });
-    box.addEventListener("click", close);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    zoom.addEventListener("click", function () { setZoom(!pan.classList.contains("large")); });
+    box.querySelector(".x").addEventListener("click", function () { box.close(); });
+    pan.addEventListener("click", function (e) {
+      if (e.target === img) zoom.click(); else box.close();
+    });
+    box.addEventListener("close", function () { img.removeAttribute("src"); });
   }
 
   function initNav() {
+    var menu = document.querySelector(".nav .menu");
+    document.addEventListener("click", function (e) {
+      var open = menu.contains(e.target) && menu.getAttribute("aria-expanded") !== "true";
+      menu.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+        menu.setAttribute("aria-expanded", "false");
+        menu.focus();
+      }
+    });
     var links = Array.prototype.slice.call(document.querySelectorAll(".nav li a"));
     var targets = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
     var ticking = false;
@@ -232,11 +361,20 @@
 
   function initBib() {
     var btn = document.getElementById("copy-bib");
+    var entry = document.getElementById("bibtex-entry");
     if (!btn) return;
-    btn.addEventListener("click", function () {
-      var txt = document.getElementById("bibtex").textContent;
-      var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1500); };
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () {});
+    var timer;
+    btn.addEventListener("click", async function () {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(entry.textContent.trim());
+        btn.textContent = "Copied";
+      } catch (err) {
+        entry.focus();
+        window.getSelection().selectAllChildren(entry);
+        btn.textContent = "Selected";
+      }
+      timer = setTimeout(function () { btn.textContent = "Copy"; }, 1800);
     });
   }
 
