@@ -89,9 +89,6 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Conso
 }
 .btn:hover { text-decoration: none; transform: translateY(-1px); background: #2a3643; }
 .btn svg { width: 17px; height: 17px; fill: currentColor; }
-.btn.soon { background: #fff; color: var(--ink-3); border-color: var(--line); cursor: default; }
-.btn.soon:hover { transform: none; background: #fff; }
-.btn .tag { font-size: 11px; font-weight: 600; color: var(--ink-3); background: var(--bg-alt); padding: 1px 7px; border-radius: 999px; }
 
 /* ---------- sections ---------- */
 section { padding: 64px 0; }
